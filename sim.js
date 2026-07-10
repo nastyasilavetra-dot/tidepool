@@ -349,7 +349,7 @@ function checkMood(w) {
   }
 }
 
-function makeWorld(seedPop) {
+function makeWorld(seedPop = 45) {
   const w = {
     t: Math.floor(CFG.seasonPeriod * 0.4), nextId: 1, maxGen: 0, // open in spring
     creatures: [], food: [],
