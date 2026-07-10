@@ -657,7 +657,7 @@ function checkMood(w) {
   }
 }
 
-function makeWorld(seedPop) {
+function makeWorld(seedPop = 45) {
   const w = {
     t: Math.floor(CFG.seasonPeriod * 0.4), nextId: 1, maxGen: 0, // open in spring
     creatures: [], food: [],
@@ -844,7 +844,7 @@ function step(w) {
     const plantEff = Math.pow(1 - g.carn, 1.5); // strong hunters barely graze
     const grazeSize = clamp(1.5 - 0.55 * g.size, 0.15, 1); // big bodies graze algae clumsily
     const grazeEff = plantEff * grazeSize; // net algae efficiency: small herbivores win
-    const detEff = 0.35 + 0.65 * g.carn;
+    const detEff = 0.25 + 1.15 * g.carn; // hunters are rich scavengers of carrion; grazers barely touch it
     const carnEff = 0.15 + 0.85 * g.carn;
     const canHunt = g.carn > 0.35;
     // real allometry: a bigger body is slower to move and clumsier to turn
