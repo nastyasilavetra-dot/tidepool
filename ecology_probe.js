@@ -69,17 +69,24 @@ function runProbe(seed, years) {
   let minLiving = Infinity;
   let maxLiving = 0;
   let minLivingPlusEggs = Infinity;
+  let atCapSamples = 0;
+  let nearEmptySamples = 0;
+  let hunterPresentSamples = 0;
 
   function observe() {
     const season = S.seasonName(world);
+    const living = world.creatures.length;
     if (!seasonTotals[season]) seasonTotals[season] = emptyTotals();
     addObservation(totals, world);
     addObservation(seasonTotals[season], world);
     seasonSamples[season] = (seasonSamples[season] || 0) + 1;
     samples++;
-    minLiving = Math.min(minLiving, world.creatures.length);
-    maxLiving = Math.max(maxLiving, world.creatures.length);
-    minLivingPlusEggs = Math.min(minLivingPlusEggs, world.creatures.length + world.eggs.length);
+    minLiving = Math.min(minLiving, living);
+    maxLiving = Math.max(maxLiving, living);
+    minLivingPlusEggs = Math.min(minLivingPlusEggs, living + world.eggs.length);
+    if (living >= S.CFG.creatureCap - 2) atCapSamples++;
+    if (living < 8) nearEmptySamples++;
+    if (world.creatures.some(c => c.g.carn > HUNTER_ABOVE)) hunterPresentSamples++;
   }
 
   observe();
@@ -106,6 +113,11 @@ function runProbe(seed, years) {
     average: averageTotals(totals, samples),
     seasons,
     range: { minLiving, maxLiving, minLivingPlusEggs },
+    observationRates: {
+      atCapPct: rounded(100 * atCapSamples / samples),
+      nearEmptyPct: rounded(100 * nearEmptySamples / samples),
+      hunterPresentPct: rounded(100 * hunterPresentSamples / samples),
+    },
     totals: {
       births: world.births,
       deaths: world.deaths,
@@ -121,6 +133,7 @@ function renderHuman(report) {
     `seed ${report.seed} | ${report.years} pool-year(s) | ${report.samples} samples`,
     `average living ${a.living}: small ${a.smallPct}% | medium ${a.mediumPct}% | giants ${a.giantPct}% | hunters ${a.hunterPct}%`,
     `living range ${report.range.minLiving}-${report.range.maxLiving} | safest floor (living + eggs) ${report.range.minLivingPlusEggs}`,
+    `hunters present in ${report.observationRates.hunterPresentPct}% of samples | at cap ${report.observationRates.atCapPct}% | near-empty ${report.observationRates.nearEmptyPct}%`,
     'season averages:',
   ];
   for (const name of ['winter', 'spring', 'summer', 'autumn']) {

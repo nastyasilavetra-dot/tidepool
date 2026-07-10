@@ -22,6 +22,9 @@ assert.equal(
   report.average.living,
 );
 assert.equal(report.range.minLivingPlusEggs, 45);
+assert.equal(report.observationRates.atCapPct, 0);
+assert.equal(report.observationRates.nearEmptyPct, 0);
+assert.equal(typeof report.observationRates.hunterPresentPct, 'number');
 
 const deterministicA = runProbe(11, 0.01);
 const deterministicB = runProbe(11, 0.01);
