@@ -361,6 +361,21 @@ with a seeded 2-seed / 90k-tick harness (measure2.js, not shipped).
    - hunters 47-57% (untouched); giants a real minority 10-22% (not eliminated).
 - Scratch harnesses (not shipped): measure.js, measure2.js, impact.js.
 
+## fork-v9 UI (bottom-panel cleanup, presentation only -- template.html)
+@nastyasilavetra-dot found the log row chaotic. Three fixes, no sim change:
+- EGG READOUT moved out of the log row into the Tide/Warmth gauges panel as a
+  third line (.eggline), shown only when eggs are banked; trimmed to a bare count
+  ("170 resting eggs"). It's seasonal state, so it lives with the season gauges.
+- JOURNAL is now a NEWS TICKER: entries slide leftward (newest enters from the
+  right), duplicated content for a seamless -50% loop, speed auto-paced to content
+  width (~46px/s), soft mask-fade at both edges, hover-to-pause. Reduced-motion:
+  no scroll, anchored to the newest entries.
+- PULSE (pool-mood line) was overrunning its cap and ellipsizing. Rewrote all six
+  mood strings short (<=33 chars) so they always fit; cap nudged 340->360px with
+  ellipsis kept only as a safety net.
+- Also fixed the About card, which still said eggs "hatch, all at once" -- now
+  "wake in a slow bloom," matching the fork-v9 staggered hatch.
+
 ## To rebuild/redeploy
 `node build.js` then re-publish tidepool.html via Artifact tool to the FORK url
 (pass url= the fork link above if session is fresh). Keep files ASCII-clean
