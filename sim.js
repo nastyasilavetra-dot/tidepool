@@ -85,6 +85,10 @@ function productivity(w) { // how readily algae grows right now
 }
 // breeding follows the year, steeply: it falls off a cliff through autumn and
 // stops dead in deep winter (the pool overwinters as eggs, not live births).
+// NOTE: a wider midwinter zero-band was tried (to lengthen the dead of winter) but
+// it deepened the winter crash so far that the tiny winter pool became a single
+// size-class -- i.e. it made the MONOCULTURE stretches worse, which matters more.
+// Reverted to the gentler curve; winter length stays as it was.
 function breedRate(w) { return clamp(1.25 * Math.pow(seasonFactor(w), 1.8), 0, 1); }
 
 function inPool(x, y, pad) {
@@ -126,6 +130,34 @@ function randomGenome() {
   }
   g.carn = GENES.carn.max * rand() * rand(); // newcomers bias toward grazing
   g.hue = rand() * 360;
+  return g;
+}
+
+/* strangers on the tide: the open sea sends more than grazers. A share arrive as
+   predators or big filter-feeders, so the hunter and giant tiers get refreshed
+   when a stretch of pool has drifted down to only small grazers -- the fix for the
+   long tier-absences, kept organic (they wash in; they aren't spawned in place).
+   Costs are NOT waived: a big stranger still pays the size metabolism + low
+   fecundity every resident pays. The tide reseeds the trait, it doesn't subsidise
+   it, so the size taxes still hold the top tiers to a minority. */
+function immigrantGenome(w) {
+  const g = randomGenome();
+  // an empty predator niche draws a colonist from the sea: if the pool has lost its
+  // hunters entirely, the next stranger is very likely one. Real ecology (open
+  // niches get invaded), and it keeps the hunter tier from the long blackouts the
+  // co-presence probe found. Otherwise a steady minority of strangers are hunters.
+  let hunterChance = 0.30;
+  if (w && w.creatures.length >= 6 && !w.creatures.some(c => c.g.carn > 0.55)) {
+    hunterChance = 0.6;
+  }
+  const r = rand();
+  if (r < hunterChance) {              // a hunter rides in from the deep
+    g.carn = 0.55 + rand() * 0.35;                    // 0.55..0.90
+    g.size = clamp(1.3 + rand() * 0.9, GENES.size.min, GENES.size.max); // medium-big
+  } else if (r < hunterChance + 0.10) { // a big filter-feeder drifts in on the swell
+    g.size = clamp(1.8 + rand() * 0.6, GENES.size.min, GENES.size.max);  // 1.8..2.4
+    g.carn = GENES.carn.max * rand() * rand() * 0.6;  // stays a grazer
+  }
   return g;
 }
 
@@ -388,17 +420,40 @@ function step(w) {
   const torpMet = 0.38 + 0.62 * season; // deep-winter metabolism ~0.38x (dormant)
   const torpAge = 0.13 + 0.87 * season; // deep-winter aging ~0.13x -> most die, a dormant handful survive
   const warm = season >= CFG.eggSeason; // warm enough to hatch / bear live young?
-  // in the cold nearly every brood is laid as a resting egg (few live winter births)
-  const eggProb = warm ? 0 : clamp((CFG.eggSeason - season) / CFG.eggSeason * 1.7, 0, 1);
+  // Resting eggs are laid only while the water is COOLING (autumn, heading into
+  // winter) -- never while it's warming toward spring. Real diapause eggs are laid
+  // going INTO the hard season, not coming out of it. This also fixes a bias: the
+  // deep-winter survivors are the long-lived giants, and if they could lay eggs in
+  // early spring they flooded the bank with giant eggs right before the hatch,
+  // burying the small autumn eggs. Cooling-only laying keeps the bank the way
+  // autumn left it -- small-heavy -- so spring hatches small too. In cold+warming,
+  // broods are live births instead (the survivors rebuild directly).
+  const cooling = Math.sin(2 * Math.PI * (w.t % CFG.seasonPeriod) / CFG.seasonPeriod) < 0;
+  // Egg-laying starts in EARLY autumn, at the first cooling -- not once it's already
+  // cold. Real diapause is triggered by autumn cues (cooling water), so the animals
+  // bank resting eggs while still healthy. This is the fix for "only big ones hatch":
+  // the short-lived SMALL r-strategists are alive in early autumn, so if laying waits
+  // for deep cold they die first and only the long-lived giants lay. Laying now ramps
+  // from the moment the water turns (season < layThresh) up to certain in deep cold.
+  const layThresh = 0.78;
+  const eggProb = cooling ? clamp((layThresh - season) / layThresh * 1.6, 0, 1) : 0;
 
   // --- resting eggs hatch when the water warms in spring ---
-  if (warm && w.eggs.length) {
+  // Only in spring (warm AND warming), never in autumn: autumn is for banking eggs,
+  // spring is for hatching them. Without the !cooling guard the pool would lay and
+  // hatch the same eggs in early autumn (both happen while warm), churning the bank.
+  if (warm && !cooling && w.eggs.length) {
     // keep a buried reserve for future years -- unless the pool is nearly empty,
     // in which case the whole seed-bank wakes to rescue it.
     const floor = w.creatures.length < 5 ? 0 : CFG.eggReserve;
     let hatch = Math.min(w.eggs.length, 2 + (Math.random() * 4 | 0));
     while (hatch-- > 0 && w.creatures.length < CFG.creatureCap && w.eggs.length > floor) {
-      const g = w.eggs.pop();
+      // hatch a RANDOM egg, not the newest one. The bank is filled push-order, so
+      // popping the end hatched the last-laid eggs first -- and since giants lay
+      // late and small lay early+abundantly, stack-order buried the small eggs at
+      // the front and springs came out medium/large. A sediment egg bank hatches
+      // stochastically; drawing at random lets the whole winter's laying hatch.
+      const g = w.eggs.splice((Math.random() * w.eggs.length) | 0, 1)[0];
       const p = randInPool(0.85);
       w.creatures.push(makeCreature(w, p.x, p.y, g, w.maxGen, CFG.startEnergy));
     }
@@ -419,8 +474,21 @@ function step(w) {
   // but the buried sediment reserve is spared, so the pool always keeps a seed-bank.
   if (w.eggs.length > CFG.eggReserve) {
     const spare = w.eggs.length - CFG.eggReserve;
-    if (w.storm > 0 && w.t % 45 === 0) w.eggs.splice(0, Math.min(spare, Math.ceil(w.eggs.length * 0.02)));
-    else if (!warm && w.t % 200 === 0) w.eggs.splice(0, Math.min(spare, Math.ceil(w.eggs.length * 0.006)));
+    // Resting eggs are HARDY -- a seed bank is supposed to survive the winter, that
+    // is its whole point. Use Math.floor, NOT ceil: ceil forced a minimum of 1 egg
+    // killed per event, which over a long winter drained the whole autumn bank down
+    // to the buried reserve, so nothing above the reserve was left to hatch in
+    // spring. floor means a small surplus is simply left alone. Storms still stir a
+    // few eggs out of the sediment; calm winter barely touches the bank.
+    let kill = 0;
+    if (w.storm > 0 && w.t % 45 === 0) kill = Math.min(spare, Math.floor(w.eggs.length * 0.02));
+    else if (!warm && w.t % 300 === 0) kill = Math.min(spare, Math.floor(w.eggs.length * 0.01));
+    // take the losses at RANDOM, not from the front -- the front is the oldest
+    // (earliest-laid) eggs, which skew small, so front-removal quietly culled the
+    // small lineages. Random loss is fair across sizes, matching the random hatch.
+    while (kill-- > 0 && w.eggs.length > CFG.eggReserve) {
+      w.eggs.splice((Math.random() * w.eggs.length) | 0, 1);
+    }
   }
   const bRate = breedRate(w);
 
@@ -431,7 +499,7 @@ function step(w) {
       log(w, 'The storm passes. The water settles, rearranged.');
       for (let i = 0; i < 3; i++) { // the storm washes in strangers
         const p = randInPool(0.85);
-        w.creatures.push(makeCreature(w, p.x, p.y, randomGenome(), w.maxGen, CFG.startEnergy));
+        w.creatures.push(makeCreature(w, p.x, p.y, immigrantGenome(w), w.maxGen, CFG.startEnergy));
         w.immigrants++;
       }
     }
@@ -537,7 +605,9 @@ function step(w) {
     const grazeSize = clamp(1.5 - 0.55 * g.size, 0.15, 1); // big bodies graze algae clumsily
     const grazeEff = plantEff * grazeSize; // net algae efficiency: small herbivores win
     const detEff = 0.25 + 1.15 * g.carn; // hunters are rich scavengers of carrion; grazers barely touch it
-    const carnEff = 0.15 + 0.85 * g.carn;
+    const carnEff = 0.2 + 0.9 * g.carn; // a little boost to a hunter's living (v6):
+    // each kill nourishes more, WITHOUT changing who can catch whom (the size ratio
+    // is unchanged), so hunters persist better but the middle tier isn't squeezed.
     const canHunt = g.carn > 0.35;
     // real allometry: a bigger body is slower to move and clumsier to turn
     const sizeMob = clamp(1.14 - 0.19 * g.size, 0.55, 1.05);
@@ -583,7 +653,7 @@ function step(w) {
       want = c.dir + gauss() * 0.25;
     }
     if (!inPool(c.x, c.y, 11)) want = Math.atan2(CY - c.y, CX - c.x);
-    if (w.storm > 0) want += gauss() * 0.6; // buffeted by the churning water
+    if (w.storm > 0) want += (rand() - 0.5) * 1.45; // buffeted by the churning water
     let dd = want - c.dir;
     while (dd > Math.PI) dd -= 2 * Math.PI;
     while (dd < -Math.PI) dd += 2 * Math.PI;
@@ -593,8 +663,9 @@ function step(w) {
     const v = g.speed * 0.85 * sizeMob;
     c.x += Math.cos(c.dir) * v;
     c.y += Math.sin(c.dir) * v;
-    if (w.storm > 0) { // the surge shoves everything around
-      c.x += gauss() * 1.4; c.y += gauss() * 1.4;
+    if (w.storm > 0 && (w.t & 1)) { // the surge shoves everything around
+      // every other tick, doubled -- same drift, half the random-number work
+      c.x += (rand() - 0.5) * 3.9; c.y += (rand() - 0.5) * 3.9;
     }
     if (!inPool(c.x, c.y, 4)) { // hard clamp back inside the *current* waterline
       const rx = RX * TS - 4, ry = RY * TS - 4;
@@ -733,7 +804,7 @@ function step(w) {
   if ((pop < 6 && rand() < 0.012) ||
       rand() < 0.00008 * (0.2 + 1.6 * tideLevel(w))) {
     const p = randInPool(0.9);
-    const imm = makeCreature(w, p.x, p.y, randomGenome(), w.maxGen, CFG.startEnergy);
+    const imm = makeCreature(w, p.x, p.y, immigrantGenome(w), w.maxGen, CFG.startEnergy);
     w.creatures.push(imm);
     w.immigrants++;
     if (w.t - w.mood.lastTide > 3600) {

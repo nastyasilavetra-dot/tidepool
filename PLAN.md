@@ -62,18 +62,30 @@ localStorage keys changed to `tidepool.fork.v1` / `tidepool.fork.folded` (isolat
   "The cold comes on..." (laying), "Spring: the winter eggs hatch..." (hatching).
 - Scratch probes (not shipped): breed_season_probe.js, and inline node -e diagnostics.
 
+> **SUPERSEDED by fork-v5 (below).** The "structural wall" this section reports
+> turned out to be an artifact of one assumption, not a law of the pool. Read v4
+> for the reasoning that led here, then v5 for what overturned it. Kept, not
+> deleted: the wrong turn and its correction are both part of the record.
+
 ## fork-v4 (apex predator + K-selection, to break the "giant lock")
 @nastyasilavetra-dot observed: with seasonal breeding, big creatures ratchet to visible domination
 cycle over cycle, and once they do the hunters can't survive (big are un-eatable).
-probe_ratchet.js measured the dynamics across many seeds/levers. KEY FINDINGS:
-- The ~80% big time-average is a STRUCTURAL WALL. No lever (shorter big lifespan,
-  slower big breeding, an apex predator, even all combined) pushes the long-run big
-  share below ~78-80% without endangering the pool. Reason (the deep finding):
-  **the giants are load-bearing for winter survival.** They are the majority, long-
-  lived, high-fecundity residents, so they lay most of the resting eggs that
-  overwinter the pool. ANY big-suppressor -- fecundity OR predation -- thins the
-  winter egg bank and can crater it (bad-luck seed dropped to live+eggs=4). Big
-  dominance is the pool's overwintering STRATEGY, not just a nuisance.
+probe_ratchet.js measured the dynamics across many seeds/levers. FINDINGS AS THEN
+UNDERSTOOD (v5 revises the conclusion):
+- The ~80% big time-average looked like a STRUCTURAL WALL. No lever tried here
+  (shorter big lifespan, slower big breeding, an apex predator, even all combined)
+  pushed the long-run big share below ~78-80% without endangering the pool. The
+  reason inferred at the time: the giants carry winter survival. They were the
+  majority, long-lived, high-fecundity residents, so they laid most of the resting
+  eggs that overwinter the pool. ANY big-suppressor -- fecundity OR predation --
+  thinned the winter egg bank and could crater it (bad-luck seed dropped to
+  live+eggs=4). Big dominance read as the pool's overwintering STRATEGY.
+  **Why this was wrong (see v5):** it was true only because giants were the ONLY
+  fecund residents. The egg bank rode on giants because nothing else bred enough to
+  fill it. Give the SMALL a real r-strategist fecundity and let a scavenger guild
+  crop the giants continuously, and winter survival moves onto small's eggs instead
+  -- the wall falls with no winter cost. The wall was a consequence of the very
+  timidity (cold-exempt fec, mild apex) v4 adopted to stay safe.
 - What the interventions DO change is the DYNAMICS, not the average: they break the
   *lock* (peaks swing 100->25->100 instead of pinning at 90%+), roughly double-to-
   triple hunter presence (9-15% -> ~15-25%), and give small a foothold.
@@ -103,7 +115,222 @@ SHIPPED config (measured safe + balanced):
   SHIPPED sim.js has NO flags -- apex + cold-exempt fec are unconditional (the browser
   has no TP_LEVER, so anything flag-gated would silently be OFF in the artifact).
 
+## fork-v5 (scavenging + true K-selection -- the giant lock actually breaks)
+This is the config the code SHIPS now. It supersedes v4's "SHIPPED config" section
+above; those exact constants are no longer what runs. Built at the tail of the
+July 10 session (finished after a session-limit interruption); documented here on
+July 13 by reading the committed code back against the papers, which had drifted.
+
+The two changes that broke the wall v4 called structural:
+1. **CARRION SCAVENGING makes hunters a resident guild, not a boom-bust flare.**
+   `detEff = 0.25 + 1.15*g.carn` (was `0.35 + 0.65*carn`): strong carnivores now
+   eat the dead richly, pure grazers barely touch carrion. `detritusEnergy 24`
+   (was 10) and each death drops more carrion. So a hunter no longer has to catch
+   live prey every meal -- it lives off the fall of the dead between kills. Effect:
+   hunters persist at ~5-6% present ~36% of the time (v4: a flare that crashed),
+   and their steady presence CROPS the giants continuously instead of in spikes.
+2. **TRUE K-selection by size, no longer cold-exempt.** `fec = clamp(1.45 - 0.6*
+   g.size, 0.10, 1.2)` on the repro gate `rand() < bRate*fec` -- small are strong
+   r-strategists (fec up to 1.2, many fast broods), giants nearly barren (fec 0.10).
+   v4 exempted this in the cold to protect the (giant-laid) egg bank; v5 drops the
+   exemption because it no longer needs protecting -- see the result. Winter safety
+   now comes from `breedRate` being ~0 in deep cold anyway (`clamp(1.25*
+   seasonFactor^1.8,0,1)`), not from letting giants out-breed.
+
+RESULT (ecology_probe.js, seeds 1 & 2, 2 pool-years each; corroborated by
+test.js 80k = ALIVE, pop 45-340, floor never <8):
+- Giants dethroned, ROBUSTLY across both seeds: time-average share 8.7% (seed 1) /
+  6.6% (seed 2), vs the v4 wall of ~80%. A broad small base (56% / 81%) under a
+  narrow giant top -- a real pyramid, not a giant lock, on every seed run so far.
+- Winter safety HELD despite dethroning giants: safest floor (living+eggs) 30
+  (seed 1) / 40 (seed 2), near-empty ~11% of samples on both, never extinct --
+  because SMALL now lay the winter eggs. This directly falsifies v4's claim that
+  the pool needed its giants to survive the winter, and it holds on both seeds.
+- Hunters are a STOCHASTIC minority, not a guaranteed guild -- the honest nuance.
+  seed 1 established a real scavenger guild (5.6% average, present 36% of samples);
+  seed 2 nearly washed hunters out (0.4% average, still "present" in 32% as brief
+  flares). So scavenging RAISED THE CEILING on hunter viability (they CAN now hold
+  a guild, which v4 hunters never could) without guaranteeing one every run. Range
+  across 2 seeds: 0.4-5.6%. Write "can establish a guild, seed-dependent," not
+  "steady guild."
+- SEASONAL SUCCESSION (seed 1, most vivid): winter held by long-lived giants +
+  hunters (giants 41%, hunters 31% of the thin winter pop ~13); spring DETONATES
+  with small r-strategists (small 49%, giants crash to 1%); summer/autumn stay
+  small-dominant. The pyramid inverts across the year and re-forms. seed 2 is a
+  milder, more small-locked version of the same cycle. Best emergent behaviour yet.
+- Do NOT upgrade "safe" to "8-seed safe" until actually run across 8 (v4 over-
+  claimed safety once). 2 seeds measured; both ALIVE and giant-unlocked.
+
+Open question left for a future session (the second-act one, same as mainline):
+with the giant lock broken, is there a NEW metastable trap? seed 2 is a mild,
+REASSURING data point -- hunters nearly vanished yet small refilled the pool fine
+(floor 40, never extinct), so a hunter-crash winter did NOT trap it. But that is
+one seed; the multi-seed sweep still confirms whether a worse trap hides. The live
+design tension to watch: seed 2 trends toward a small-monoculture (81%) -- stable
+but less interesting than seed 1's three-tier succession. The question is whether
+to nudge toward the richer regime without re-locking the giants.
+
+## fork-v6 (diversity over time: rarer-tier absence + a hunter guild)
+@nastyasilavetra-dot's two concerns after v5 shipped: (1) hunters still feel too rare; (2) at
+random moments the pool might show only-small or only-medium, with no hunters/
+giants at all, for a long stretch (> ~1 real minute).
+
+DIAGNOSIS -- copresence_probe.js (NEW, not shipped): the ecology_probe averages
+hide this, so this probe samples EVERY tick and measures each class's continuous-
+absence runs in real seconds (browser runs 60 ticks/sec, so 1 real minute = 3600
+ticks). Both concerns were REAL and robust across 3 seeds:
+- top tier (any giant OR hunter present) absent 21-43% of the time, gaps up to
+  ~12 real minutes -- long "only small + medium" stretches, exactly her fear.
+- hunters absent 53-75% of the time, gaps to 20 min (the rarest, most-absent tier).
+- monoculture (only one size-class present at all) 6-19% of the time.
+
+THE FIX (@nastyasilavetra-dot's direction: organic, low-forcing -- "strangers with the tide,"
+more hunters + giants, a LITTLE hunter boost that still pays the size taxes):
+1. immigrantGenome(w) -- strangers on the tide are no longer all grazers. ~30% of
+   tide + storm arrivals are hunters (carn 0.55-0.90, size 1.3-2.2), ~10% are big
+   filter-feeders (size 1.8-2.4). If the pool has lost its hunters ENTIRELY, the
+   next stranger is a hunter with prob 0.6 (an empty niche gets colonized -- real
+   ecology, not spawn-forcing). The FOUNDING pool stays grazers (honest origin).
+2. A little hunter boost: carnEff 0.15+0.85*carn -> 0.2+0.9*carn, so each kill
+   nourishes a bit more and a hunter lineage persists better. Crucially this does
+   NOT change who can catch whom (size ratio untouched), so the middle tier isn't
+   squeezed.
+3. Costs kept SYMMETRIC (@nastyasilavetra-dot's explicit ask): size-metabolism (size^1.4) and
+   fecundity (fec=1.45-0.6*size) are untouched and have NO carn discount, so a big
+   hunter is exactly as costly to be as a big herbivore. The tide reseeds the trait;
+   it does not subsidise it -- the size taxes still hold the top tiers to a minority.
+
+DEAD END, recorded: widening the hunt/threat size ratio (1.3/1.28 -> 1.22) to let
+medium hunters catch more was tried and REVERTED. It also let GIANTS eat mediums,
+hollowing the middle tier -> monoculture went UP (to 18-24%) and seed 3 giant-
+LOCKED at 64%. The meal-reward boost (#2) gives hunters their living without that
+side effect. Lesson repeat: change the payoff, not the predator-prey size law.
+
+RESULTS (ecology_probe + copresence_probe, seeds 1/2/3, 1.5 pool-years each;
+test.js ALIVE):
+- top tier absent 21-43% -> 0.3/0.5/0.0% (present ~99.5-100%). The "no hunters or
+  giants" stretches are essentially gone. This is the headline win.
+- hunters present 25-47% -> 42/55/62% of samples. Hunters are a real, recurring
+  presence now (still a minority, as intended, and still absent ~40-58% -- they
+  blink, but they come back fast instead of vanishing for 20 min).
+- three-tier richness (all present at once) ~16% -> 37-63%. monoculture 6-19% ->
+  7/3.5/23% (better on 2 seeds; seed 3's ~23% is now deep-winter "only giants," the
+  intrinsic seasonal beat, not an empty top).
+- floors 22-34 (safe), no seed re-locked (giants 19-43%, small base intact).
+
+HONEST CAVEAT (for the next session): some monoculture is INTRINSIC to this pool's
+small size + seasonal succession -- spring is nearly all-small, deep winter nearly
+all-giant, by design. Removing the last of it would mean raising carrying capacity
+(bigger populations = steadier co-presence), which is a real change to the pool's
+character and its boom-bust drama. Left as @nastyasilavetra-dot's call, NOT done here. The lever
+would be algaeCap / creatureCap / planktonCap; measure re-lock + drama loss if tried.
+- Scratch probe (not shipped): copresence_probe.js.
+
+## fork-v7 (three notes from @nastyasilavetra-dot after watching 3 years -- egg-hatch fix)
+After a long watch ("sometimes it's absolute cinema"), @nastyasilavetra-dot raised three notes.
+
+NOTE 1 (important): every spring, only medium/medium-large creatures hatched from
+the eggs -- never small ones. Investigated with new probes (copresence_probe.js,
+egg_lifecycle_probe.js, hatch traces). The first hypothesis (a LIFO egg-stack
+burying small eggs) was a RED HERRING -- random hatch order barely moved it. The
+real cause was two things:
+  (a) Egg-laying only began in DEEP COLD (season < eggSeason 0.42). By then the
+      short-lived SMALL r-strategists had already died, so only the long-lived
+      giants/mediums were alive to lay the overwintering eggs.
+  (b) A compounding bug: egg mortality used Math.ceil(len * rate), which forced a
+      minimum of 1 egg killed PER EVENT -- over a long winter that drained the whole
+      autumn bank down to the buried reserve, so autumn eggs never survived to
+      hatch. What actually hatched pre-fix was a late-laid GIANT burst (deep-winter
+      giant survivors breeding as spring warmed), laid just in time to hatch.
+THE FIX (four coupled changes, all in sim.js):
+  1. Egg-laying is triggered by EARLY-AUTUMN COOLING, not deep cold: eggProb ramps
+     from the first cooling (season < layThresh 0.78) so small bank resting eggs
+     while still alive. Real diapause responds to autumn cues, not the freeze.
+  2. Hatching restricted to SPRING (warm AND warming, `!cooling`) so autumn banks
+     and spring hatches -- no lay/hatch churn in warm autumn.
+  3. Hardy eggs: mortality uses Math.floor (no forced min) so the bank survives
+     winter above the reserve and there is something to hatch.
+  4. Random hatch + random egg mortality (fairer than stack/front order; also more
+     true to a sediment egg bank).
+RESULT: hatchlings ~27% small / 48% med / 26% giant (was ~0% small) across seeds.
+Springs now include small. Side benefit: the hardy seed bank raised the safety
+floor to 45 and dropped near-empty time to 4-8%. Medium still leads the hatch
+because the autumn BREEDERS that bank the winter eggs are the later-succession
+sizes -- ecologically honest, not forced to 50/50.
+
+NOTE 2 (birth peak in early autumn, not summer): NOT a bug. Measured with
+year_phase_probe.js: breeding RATE peaks at summer (phase 0.5), but BIRTHS and
+POPULATION both peak ~2 months later (phase 0.667, early autumn) -- a genuine
+population lag (the pool accumulates through summer and crests after the
+productivity peak). Left as honest ecology. A cosmetic relabel (slide the autumn
+boundary later so the peak reads as late summer) is available if @nastyasilavetra-dot prefers,
+but the underlying dynamic is correct. NOT changed.
+
+NOTE 3 (deep winter too short, wanted a bit longer): ATTEMPTED then REVERTED. A
+wider midwinter breeding-zero band (breedRate offset) did lengthen/deepen winter,
+but it crashed the tiny winter pool to a SINGLE size-class -- i.e. it made the
+MONOCULTURE stretches worse (seed1 monoculture 7% -> 28%, near-empty -> 15%).
+Monoculture was the higher-priority concern (fork-v6, note #2), so winter length
+was reverted to the gentler curve. GENUINE TENSION for a future session: a longer
+winter and less monoculture pull against each other at this pool's small size. A
+longer winter WITHOUT the crash would need creatures to survive the cold dormant
+(slower metabolism) rather than dying -- but fork-v2/v3 found that inverts the
+population to a winter peak. Left as @nastyasilavetra-dot's call.
+
+Scratch probes (not shipped): copresence_probe.js, egg_lifecycle_probe.js,
+egg_probe.js, hatch_probe.js, year_phase_probe.js.
+
+## fork-v8 (the redesign -- presentation overhaul + one storm-perf change)
+Built with @nastyasilavetra-dot in Claude Design (the artifact editor), then imported here from
+`~/Public/To Errant/tidepool.html` and ported into the fork's build structure:
+the redesign's presentation replaced template.html, sim.js stayed authoritative,
+tidepool.html was rebuilt (deployed-in-file, ASCII-clean, byte-identical to the
+redesign save one inlining blank line). Verified ALIVE (test.js, pop 41-196).
+This is almost entirely a LOOK/SOUND/LAYOUT pass; the ecology is untouched.
+
+- LAYOUT: the console (#notebook) is reorganised into labelled sections --
+  ident (TIDEPOOL brand + founded date), census (Living / Generation / Born /
+  Passed -- "Passed", not "Deaths"), gauges (Tide bar + a new "Warmth" season
+  bar), the population spark, and controls. New #expand button beside #fold.
+  A #field holds the idle prompt + legend + inspector. New logrow: journal +
+  storm chip + egg chip + a "pulse" status line. About card rewritten: Fable's
+  letter + three mechanic cards (01 Crossflow, 02 Seasons & resting eggs,
+  03 The needlefish), signed as a parting gift, July 2026.
+- CREATURES: rendering reworked (legend now reads "hue marks its lineage").
+- THE NEEDLEFISH IS NOW A LARGE STRANGE EVENT (the headline). The sim is
+  UNCHANGED (updateApex + CFG.apex identical to fork-v7) -- this is pure
+  presentation reframing a quiet giant-crop into an event you feel coming:
+  * Render: enlarged to a ~412px luminous silver serpent ("a visitor from
+    another world") with a radial glow (composite 'lighter'), a travelling-wave
+    spine so the whole body bends as it swims, surfacing slowly (alpha ramps
+    with age, brightest mid-water, fades at the rim).
+  * Dread before sight: the whole pool DIMS and COOLS a shade while the apex is
+    in or still unseen and coming -- "darkness arrives before the hunter"
+    (a cool overlay scaled by apex age).
+  * Audio (setDread): a deep dread voice -- two barely-detuned low sines whose
+    beat IS the unease, plus a third -- swells in (~1.4s) while it stays and
+    lifts as it sinks (~2.2s). Journal lines unchanged ("A shadow slides in from
+    the deep water..." / "The great hunter turns and sinks back... sated.").
+- SOUND: added setStorm (a churn track that rises ~1.5s and drains ~3s with the
+  storm) alongside the existing pop drone / birth pings / tide bed / kill knell.
+- THE ONE SIM CHANGE (storm-jitter perf -- storms had grown slow): storm
+  buffeting switched gauss() -> rand() at both sites. Heading nudge is 1 random
+  draw instead of 4; the surge shove now runs every OTHER tick at doubled
+  magnitude. Net ~6x less RNG work per creature per tick during storms. It IS a
+  behaviour change, but tuned so the accumulated random-walk drift over time is
+  within ~4% of the old gauss() -- the wander looks chunkier (bigger, less
+  frequent kicks, evenly-random vs bell-shaped), heading steering ~20% more
+  erratic; no ecology (eat/breed/egg/death) touched. Verified ALIVE across the
+  80k run. Chose to adopt @nastyasilavetra-dot's version: it's the perf fix she wanted, it
+  preserves the motion, and it's what she designed and approved.
+- Committed (first commit of the fork since v4's baseline): this redesign plus
+  all the previously-uncommitted fork-v5..v7 work and scratch probes.
+
 ## To rebuild/redeploy
 `node build.js` then re-publish tidepool.html via Artifact tool to the FORK url
-(pass url= the fork link above if session is fresh). Keep files ASCII-clean.
+(pass url= the fork link above if session is fresh). Keep files ASCII-clean
+(`LC_ALL=C grep -cP "[^\x00-\x7F]" tidepool.html` must print 0). NOTE: as of the
+v5 documentation pass, `tidepool.html` was rebuilt and is byte-identical to a fresh
+build of the current sim.js -- so the code is deployed-in-file; only the claude.ai
+artifact may still need a re-publish if the July 10 session didn't push it.
 If the fork is judged too fragile/rogue, just drop it — mainline is independent.
