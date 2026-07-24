@@ -326,6 +326,41 @@ This is almost entirely a LOOK/SOUND/LAYOUT pass; the ecology is untouched.
 - Committed (first commit of the fork since v4's baseline): this redesign plus
   all the previously-uncommitted fork-v5..v7 work and scratch probes.
 
+## fork-v9 (spring hatch spread out + strangers rebalanced toward small)
+Two tweaks @nastyasilavetra-dot asked for after watching the redesign. Both in sim.js; verified
+with a seeded 2-seed / 90k-tick harness (measure2.js, not shipped).
+
+1. SPRING HATCH -- no more implosion. The bank hatched 2-6 eggs EVERY tick, so a
+   ~150-egg winter bank drained in under a second at 60fps -- a visual "implosion"
+   as the whole spring generation popped in at once. Now hatching is a slow
+   STAGGERED TRICKLE: most ticks a couple eggs slip out at random, many ticks none
+   (avg ~0.16/tick), so a full bank unfurls over ~10-20 real seconds -- a gentle
+   spring bloom. A near-empty pool (< 10) still hatches briskly, so the seed-bank
+   rescue is unchanged. Pure timing; total recruitment and who-hatches are the same.
+
+2. STRANGERS ON THE TIDE, rebalanced toward SMALL. fork-v6 had forced the tide
+   toward the top (30% hunters, 10% giants, empty-niche hunter-colonisation) to
+   close tier-absences; @nastyasilavetra-dot found it artificial and wanted to SEE MORE SMALL
+   newcomers. Journey (measured, all seeded):
+   - First tried a full revert to randomGenome ("natural mix"): balance HELD (0%
+     near-death across seeds) but tier presence went streaky/seed-dependent
+     (giants present 20% in one seed, 91% in another) -- naturalness at the cost of
+     the steady co-presence fork-v6 bought. One unseeded run dipped to pop 2.
+   - Key finding (@nastyasilavetra-dot spotted it): HUNTERS are barely affected by the tide mix
+     (present 42-57% either way) -- the predation SIZE-LAW, not immigration, gates
+     them. The real free lever is GRAZER SIZE.
+   - SHIPPED middle ground: the tide is now ~83% small grazers (size 0.5-1.2),
+     ~12% hunters, ~5% big filter-feeders. So the sea mostly sends the small
+     r-strategist base, while still refreshing the top tiers enough that they don't
+     black out. immigrantGenome(w) no longer forces empty niches.
+   RESULT (measure2.js, seeds 1&2, 90k; small = size<1.2 share of pop):
+   - small share 53%/61% (forced) -> 85%/62% (new): a big lift where the pool used
+     to run medium-heavy, neutral where it was already small -- i.e. the tide fills
+     in small exactly when they're scarce. Medium tier thins (27%->5% in seed 1).
+   - balance UNCHANGED-safe: 0% near-death both seeds, min pop 18-45.
+   - hunters 47-57% (untouched); giants a real minority 10-22% (not eliminated).
+- Scratch harnesses (not shipped): measure.js, measure2.js, impact.js.
+
 ## To rebuild/redeploy
 `node build.js` then re-publish tidepool.html via Artifact tool to the FORK url
 (pass url= the fork link above if session is fresh). Keep files ASCII-clean

@@ -457,22 +457,24 @@ function randomGenome() {
    fecundity every resident pays. The tide reseeds the trait, it doesn't subsidise
    it, so the size taxes still hold the top tiers to a minority. */
 function immigrantGenome(w) {
+  // Strangers on the tide, rebalanced (fork-v9). fork-v6 forced the tide toward
+  // the TOP (30% hunters, 10% giants) to close tier-absences, which read as
+  // artificial and starved the view of small newcomers. Now the tide mostly
+  // brings SMALL grazers -- the r-strategist base @nastyasilavetra-dot wants to see more of --
+  // while the sea still sends the odd hunter or giant so the top tiers don't
+  // black out. Hunters are barely affected either way (the predation size-law,
+  // not immigration, gates them); the real lever here is grazer size.
   const g = randomGenome();
-  // an empty predator niche draws a colonist from the sea: if the pool has lost its
-  // hunters entirely, the next stranger is very likely one. Real ecology (open
-  // niches get invaded), and it keeps the hunter tier from the long blackouts the
-  // co-presence probe found. Otherwise a steady minority of strangers are hunters.
-  let hunterChance = 0.30;
-  if (w && w.creatures.length >= 6 && !w.creatures.some(c => c.g.carn > 0.55)) {
-    hunterChance = 0.6;
-  }
   const r = rand();
-  if (r < hunterChance) {              // a hunter rides in from the deep
-    g.carn = 0.55 + rand() * 0.35;                    // 0.55..0.90
+  if (r < 0.12) {                       // the sea still sends the odd hunter
+    g.carn = 0.55 + rand() * 0.35;                     // 0.55..0.90
     g.size = clamp(1.3 + rand() * 0.9, GENES.size.min, GENES.size.max); // medium-big
-  } else if (r < hunterChance + 0.10) { // a big filter-feeder drifts in on the swell
-    g.size = clamp(1.8 + rand() * 0.6, GENES.size.min, GENES.size.max);  // 1.8..2.4
-    g.carn = GENES.carn.max * rand() * rand() * 0.6;  // stays a grazer
+  } else if (r < 0.17) {                // and, rarely, a big filter-feeder
+    g.size = clamp(1.8 + rand() * 0.6, GENES.size.min, GENES.size.max); // 1.8..2.4
+    g.carn = GENES.carn.max * rand() * rand() * 0.6;   // stays a grazer
+  } else {                              // but MOST strangers are small grazers now
+    g.size = clamp(0.5 + rand() * 0.7, GENES.size.min, GENES.size.max); // 0.5..1.2
+    g.carn = GENES.carn.max * rand() * rand();          // grazer
   }
   return g;
 }
@@ -762,7 +764,18 @@ function step(w) {
     // keep a buried reserve for future years -- unless the pool is nearly empty,
     // in which case the whole seed-bank wakes to rescue it.
     const floor = w.creatures.length < 5 ? 0 : CFG.eggReserve;
-    let hatch = Math.min(w.eggs.length, 2 + (Math.random() * 4 | 0));
+    // Spring hatch is a STAGGERED TRICKLE, not a burst: most ticks a few eggs
+    // slip out at random (and many ticks none at all), so the pool fills in over
+    // a few seconds instead of the whole bank imploding in one instant. A nearly
+    // empty pool still hatches briskly, so the seed-bank rescue is unchanged.
+    let hatch;
+    if (w.creatures.length < 10) {
+      hatch = 3 + (Math.random() * 4 | 0);          // rescue: brisk, ~old rate
+    } else {
+      const r = Math.random();                       // slow staggered hatch, avg ~0.16/tick
+      hatch = r < 0.02 ? 2 : r < 0.14 ? 1 : 0;        // ~10-20s spring bloom, gently unfurling
+    }
+    hatch = Math.min(hatch, w.eggs.length);
     while (hatch-- > 0 && w.creatures.length < CFG.creatureCap && w.eggs.length > floor) {
       // hatch a RANDOM egg, not the newest one. The bank is filled push-order, so
       // popping the end hatched the last-laid eggs first -- and since giants lay
