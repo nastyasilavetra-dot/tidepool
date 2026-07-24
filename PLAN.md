@@ -4,7 +4,12 @@ Fork of the mainline (~/tidepool, v12). Built when @nastyasilavetra-dot asked to
 creatures sex, with the safety measure of a separate artifact + separate
 localStorage so the mainline is never touched.
 
-**Fork artifact:** (superseded link removed)
+**Fork artifact (current):** https://claude.ai/code/artifact/1743d0ca-de1f-4544-b86c-690428ed6dfd
+  Published 2026-07-24 with fork-v8+v9 (redesign, storm perf, hatch spread,
+  small-biased strangers, bottom-panel UI). This is on @nastyasilavetra-dot's CURRENT account.
+**Fork artifact (OLD, dead):** (superseded link removed)
+  Pre-redesign, on a PREVIOUS account @nastyasilavetra-dot no longer uses -- cannot be updated
+  from here; superseded by the current URL above.
 **Mainline artifact:** (private link removed)
 localStorage keys changed to `tidepool.fork.v1` / `tidepool.fork.folded` (isolation).
 
@@ -377,10 +382,12 @@ with a seeded 2-seed / 90k-tick harness (measure2.js, not shipped).
   "wake in a slow bloom," matching the fork-v9 staggered hatch.
 
 ## To rebuild/redeploy
-`node build.js` then re-publish tidepool.html via Artifact tool to the FORK url
-(pass url= the fork link above if session is fresh). Keep files ASCII-clean
-(`LC_ALL=C grep -cP "[^\x00-\x7F]" tidepool.html` must print 0). NOTE: as of the
-v5 documentation pass, `tidepool.html` was rebuilt and is byte-identical to a fresh
-build of the current sim.js -- so the code is deployed-in-file; only the claude.ai
-artifact may still need a re-publish if the July 10 session didn't push it.
+`node build.js`, keep ASCII-clean (`LC_ALL=C grep -cP "[^\x00-\x7F]" tidepool.html`
+must print 0), then re-publish tidepool.html via the Artifact tool.
+- SAME conversation that last published: re-publish the same file_path (no url
+  needed) -- it keeps the current fork URL above.
+- FRESH conversation: pass `url=` the CURRENT fork URL above to update in place.
+  This only works from @nastyasilavetra-dot's current account (the one that published it on
+  2026-07-24). The old an older URL is on a previous account and is dead to us.
+tidepool.html is deployed-in-file (byte-identical to a fresh build of sim.js).
 If the fork is judged too fragile/rogue, just drop it — mainline is independent.
