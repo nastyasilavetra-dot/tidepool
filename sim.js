@@ -144,7 +144,7 @@ function immigrantGenome(w) {
   // Strangers on the tide, rebalanced (fork-v9). fork-v6 forced the tide toward
   // the TOP (30% hunters, 10% giants) to close tier-absences, which read as
   // artificial and starved the view of small newcomers. Now the tide mostly
-  // brings SMALL grazers -- the r-strategist base @nastyasilavetra-dot wants to see more of --
+  // brings SMALL grazers -- the r-strategist base we wanted more of in view --
   // while the sea still sends the odd hunter or giant so the top tiers don't
   // black out. Hunters are barely affected either way (the predation size-law,
   // not immigration, gates them); the real lever here is grazer size.
