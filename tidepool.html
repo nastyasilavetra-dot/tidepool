@@ -102,10 +102,9 @@
     letter-spacing:.14em;text-transform:uppercase;margin-top:2px}
   .eggline.on{display:flex}
   .eggline span:first-child{font-size:7px;opacity:.85}
-  .foot{flex:none;margin:0;font-size:9.5px;color:var(--faint)}
-  .foot .link{color:var(--lumen);cursor:pointer;text-decoration:none;letter-spacing:.16em;text-transform:uppercase;
-    font-size:9px;border:1px solid var(--hair2);border-radius:2px;padding:4px 10px;background:rgba(236,212,142,.05);transition:background .2s,border-color .2s}
-  .foot .link:hover{color:var(--lumen);border-color:var(--lumen);background:rgba(236,212,142,.12)}
+  .aboutlink{font-family:inherit;font-size:9px;line-height:1;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--dim);background:none;border:none;padding:0;margin-top:3px;cursor:pointer;transition:color .2s}
+  .aboutlink:hover{color:var(--lumen)}
 
   /* fold tab -- hangs over the strip's top edge */
   #fold{position:absolute;top:-25px;right:14px;width:34px;height:25px;padding:0;display:flex;align-items:center;justify-content:center;
@@ -231,6 +230,7 @@
     <div class="sect ident">
       <div class="brand"><span class="pulse-dot"></span><b>TIDEPOOL</b></div>
       <p class="sub" id="founded">founded just now</p>
+      <button class="aboutlink" id="about-open">About</button>
     </div>
     <div class="sect census">
       <div class="cell"><div class="k">Living</div><div class="v" id="c-pop">0</div></div>
@@ -261,7 +261,6 @@
     <div id="journal"><div class="ticker" id="ticker"><p class="je"><span class="jm">the pool has nothing to report yet</span></p></div></div>
     <div class="chip stormbar" id="stormbar"><span></span>storm</div>
     <p id="pulse">The pool is settling.</p>
-    <p class="foot" id="foot"></p>
   </div>
 </section>
 
@@ -1703,7 +1702,6 @@ if (typeof window !== 'undefined') window.Tidepool = Tidepool;
   function norm(k,v){ const g=T.GENES[k]; return (v-g.min)/(g.max-g.min); }
 
   $('founded').textContent = 'founded ' + fmtDate(world.founded||Date.now());
-  $('foot').innerHTML = '<span class="link" id="about-open" role="button" tabindex="0">about</span>';
 
   // about card
   function openAbout(){ $('about').classList.add('show'); $('about').setAttribute('aria-hidden','false'); }

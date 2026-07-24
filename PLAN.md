@@ -380,6 +380,15 @@ with a seeded 2-seed / 90k-tick harness (measure2.js, not shipped).
   ellipsis kept only as a safety net.
 - Also fixed the About card, which still said eggs "hatch, all at once" -- now
   "wake in a slow bloom," matching the fork-v9 staggered hatch.
+- ABOUT link: moved out of the log row into the TIDEPOOL ident pane as a third
+  left-aligned line under "founded" -- plain grey text that warms to mimosa-gold
+  on hover (no pill; a pill/button read as off there). It's a real <button>
+  #about-open, wired to openAbout.
+- PRIVACY: scrubbed @nastyasilavetra-dot's real name from the SHIPPED file -- "N." in the About
+  letter, and rephrased the one sim.js comment that named her (comments inline
+  into the published tidepool.html, so a shared artifact would have leaked it).
+  0 mentions remain in tidepool.html. (PLAN.md is local, not shipped, so it still
+  uses her name for readability.)
 
 ## To rebuild/redeploy
 `node build.js`, keep ASCII-clean (`LC_ALL=C grep -cP "[^\x00-\x7F]" tidepool.html`
