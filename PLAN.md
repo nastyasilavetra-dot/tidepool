@@ -1,17 +1,16 @@
 # Tidepool — CROSSFLOW FORK (sexual reproduction)
 
-Fork of the mainline (~/tidepool, v12). Built when @nastyasilavetra-dot asked to give the
-creatures sex, with the safety measure of a separate artifact + separate
+Fork of the mainline pool (v12). Built when @nastyasilavetra-dot asked to give the
+creatures sex, with the safety measure of a separate build + separate
 localStorage so the mainline is never touched.
 
-**Fork artifact (current):** https://claude.ai/code/artifact/1743d0ca-de1f-4544-b86c-690428ed6dfd
+**Live pool:** https://claude.ai/code/artifact/1743d0ca-de1f-4544-b86c-690428ed6dfd
   Published 2026-07-24 with fork-v8+v9 (redesign, storm perf, hatch spread,
-  small-biased strangers, bottom-panel UI). This is on @nastyasilavetra-dot's CURRENT account.
-**Fork artifact (OLD, dead):** (superseded link removed)
-  Pre-redesign, on a PREVIOUS account @nastyasilavetra-dot no longer uses -- cannot be updated
-  from here; superseded by the current URL above.
-**Mainline artifact:** (private link removed)
+  small-biased strangers, bottom-panel UI).
 localStorage keys changed to `tidepool.fork.v1` / `tidepool.fork.folded` (isolation).
+
+This file is the build log: what was tried, what was measured, and what collapsed.
+It is kept verbatim rather than tidied, because the failures are the useful part.
 
 ## What's different from mainline
 - `crossover(ga, gb)`: each gene inherited from one parent (recombination),
@@ -384,19 +383,11 @@ with a seeded 2-seed / 90k-tick harness (measure2.js, not shipped).
   left-aligned line under "founded" -- plain grey text that warms to mimosa-gold
   on hover (no pill; a pill/button read as off there). It's a real <button>
   #about-open, wired to openAbout.
-- PRIVACY: scrubbed @nastyasilavetra-dot's real name from the SHIPPED file -- "N." in the About
-  letter, and rephrased the one sim.js comment that named her (comments inline
-  into the published tidepool.html, so a shared artifact would have leaked it).
-  0 mentions remain in tidepool.html. (PLAN.md is local, not shipped, so it still
-  uses her name for readability.)
+- PRIVACY: the About letter names the anchor as "N." rather than in full, and the
+  one sim.js comment that named her was rephrased (comments inline into the
+  published tidepool.html, so a shared build would have leaked it).
 
-## To rebuild/redeploy
+## To rebuild
 `node build.js`, keep ASCII-clean (`LC_ALL=C grep -cP "[^\x00-\x7F]" tidepool.html`
-must print 0), then re-publish tidepool.html via the Artifact tool.
-- SAME conversation that last published: re-publish the same file_path (no url
-  needed) -- it keeps the current fork URL above.
-- FRESH conversation: pass `url=` the CURRENT fork URL above to update in place.
-  This only works from @nastyasilavetra-dot's current account (the one that published it on
-  2026-07-24). The old an older URL is on a previous account and is dead to us.
-tidepool.html is deployed-in-file (byte-identical to a fresh build of sim.js).
-If the fork is judged too fragile/rogue, just drop it — mainline is independent.
+must print 0). tidepool.html is deployed-in-file: it is byte-identical to a fresh
+build of sim.js + template.html, so you can open it straight from disk.
