@@ -1,6 +1,6 @@
 # Tidepool — CROSSFLOW FORK (sexual reproduction)
 
-Fork of the mainline pool (v12). Built when @nastyasilavetra-dot asked to give the
+Fork of the mainline pool (v12). Built when N. asked to give the
 creatures sex, with the safety measure of a separate build + separate
 localStorage so the mainline is never touched.
 
@@ -52,7 +52,7 @@ It is kept verbatim rather than tidied, because the failures are the useful part
   ~0.92 (near-normal, so winter still thins). Verified 2 seeds/2yr: MIN live pop
   21-33, never extinct; egg bank fills to 600 each winter, empties each spring.
 - Fresh pools now START in spring (t=seasonPeriod*0.4) so they open lively.
-- fork-v3 RETUNE (@nastyasilavetra-dot: winter still grew, eggs immortal, spring overpop):
+- fork-v3 RETUNE (N.: winter still grew, eggs immortal, spring overpop):
   breedRate now clamp(1.25*seasonFactor^1.8,0,1) -- STEEP autumn drop, TRUE 0 in
   deep winter. eggProb up to 1.0 in cold (no live winter births). torpMet 0.38x
   (dormant, anti-starve), torpAge 0.13x (slow but most still die over long winter).
@@ -72,7 +72,7 @@ It is kept verbatim rather than tidied, because the failures are the useful part
 > deleted: the wrong turn and its correction are both part of the record.
 
 ## fork-v4 (apex predator + K-selection, to break the "giant lock")
-@nastyasilavetra-dot observed: with seasonal breeding, big creatures ratchet to visible domination
+N. observed: with seasonal breeding, big creatures ratchet to visible domination
 cycle over cycle, and once they do the hunters can't survive (big are un-eatable).
 probe_ratchet.js measured the dynamics across many seeds/levers. FINDINGS AS THEN
 UNDERSTOOD (v5 revises the conclusion):
@@ -99,9 +99,9 @@ SHIPPED config (measured safe + balanced):
    `fec = warm ? clamp(...) : 1`. Rationale: laying diapause eggs is survival, not
    r/K competition, so the winter egg bank fills at full rate. Year-round fec looked
    better on big% (71-80) but craters winters (seed2 -> live+eggs 4). Cold-exempt is
-   SAFE (8-seed worst live+eggs 50) at big~82%. @nastyasilavetra-dot's own point: real predator:
+   SAFE (8-seed worst live+eggs 50) at big~82%. N.'s own point: real predator:
    prey ratios are ~10-15%, so pulling hunters down toward that is correct, not a loss.
-2. APEX (episodic, @nastyasilavetra-dot's idea): `updateApex()` + `CFG.apex`. NOT a creature: no
+2. APEX (episodic, N.'s idea): `updateApex()` + `CFG.apex`. NOT a creature: no
    genome, no breeding, never resident -- so it can't become the new un-eatable top.
    Arrives when giants are plentiful (prob scales with giant count, gated bigN>8 so
    it never hits a thin winter), chases nearest size>1.3 creature, eats up to maxKills
@@ -109,7 +109,7 @@ SHIPPED config (measured safe + balanced):
    cooldown9000); the "strong" apex (thresh1.15,maxKills22) dethrones big to 67% but
    drops winter floor to 1-2 -- rejected. A mild apex-bump also re-thinned winters
    (crops egg-layers) -- rejected. Ships at the ORIGINAL mild values.
-   Render (template.html): a luminous silver NEEDLEFISH (@nastyasilavetra-dot's request, "not dark")
+   Render (template.html): a luminous silver NEEDLEFISH (N.'s request, "not dark")
    -- slender spindle + needle beak + forked tail + glinting eye + glow halo; alpha
    fades in/out at the rim so it emerges from and sinks back to the deep. Needs a.dir
    stored in sim (set on hunt/leave). Journal: "A shadow slides in from the deep..."
@@ -175,7 +175,7 @@ but less interesting than seed 1's three-tier succession. The question is whethe
 to nudge toward the richer regime without re-locking the giants.
 
 ## fork-v6 (diversity over time: rarer-tier absence + a hunter guild)
-@nastyasilavetra-dot's two concerns after v5 shipped: (1) hunters still feel too rare; (2) at
+N.'s two concerns after v5 shipped: (1) hunters still feel too rare; (2) at
 random moments the pool might show only-small or only-medium, with no hunters/
 giants at all, for a long stretch (> ~1 real minute).
 
@@ -188,7 +188,7 @@ ticks). Both concerns were REAL and robust across 3 seeds:
 - hunters absent 53-75% of the time, gaps to 20 min (the rarest, most-absent tier).
 - monoculture (only one size-class present at all) 6-19% of the time.
 
-THE FIX (@nastyasilavetra-dot's direction: organic, low-forcing -- "strangers with the tide,"
+THE FIX (N.'s direction: organic, low-forcing -- "strangers with the tide,"
 more hunters + giants, a LITTLE hunter boost that still pays the size taxes):
 1. immigrantGenome(w) -- strangers on the tide are no longer all grazers. ~30% of
    tide + storm arrivals are hunters (carn 0.55-0.90, size 1.3-2.2), ~10% are big
@@ -199,7 +199,7 @@ more hunters + giants, a LITTLE hunter boost that still pays the size taxes):
    nourishes a bit more and a hunter lineage persists better. Crucially this does
    NOT change who can catch whom (size ratio untouched), so the middle tier isn't
    squeezed.
-3. Costs kept SYMMETRIC (@nastyasilavetra-dot's explicit ask): size-metabolism (size^1.4) and
+3. Costs kept SYMMETRIC (N.'s explicit ask): size-metabolism (size^1.4) and
    fecundity (fec=1.45-0.6*size) are untouched and have NO carn discount, so a big
    hunter is exactly as costly to be as a big herbivore. The tide reseeds the trait;
    it does not subsidise it -- the size taxes still hold the top tiers to a minority.
@@ -226,12 +226,12 @@ HONEST CAVEAT (for the next session): some monoculture is INTRINSIC to this pool
 small size + seasonal succession -- spring is nearly all-small, deep winter nearly
 all-giant, by design. Removing the last of it would mean raising carrying capacity
 (bigger populations = steadier co-presence), which is a real change to the pool's
-character and its boom-bust drama. Left as @nastyasilavetra-dot's call, NOT done here. The lever
+character and its boom-bust drama. Left as N.'s call, NOT done here. The lever
 would be algaeCap / creatureCap / planktonCap; measure re-lock + drama loss if tried.
 - Scratch probe (not shipped): copresence_probe.js.
 
-## fork-v7 (three notes from @nastyasilavetra-dot after watching 3 years -- egg-hatch fix)
-After a long watch ("sometimes it's absolute cinema"), @nastyasilavetra-dot raised three notes.
+## fork-v7 (three notes from N. after watching 3 years -- egg-hatch fix)
+After a long watch ("sometimes it's absolute cinema"), N. raised three notes.
 
 NOTE 1 (important): every spring, only medium/medium-large creatures hatched from
 the eggs -- never small ones. Investigated with new probes (copresence_probe.js,
@@ -267,7 +267,7 @@ year_phase_probe.js: breeding RATE peaks at summer (phase 0.5), but BIRTHS and
 POPULATION both peak ~2 months later (phase 0.667, early autumn) -- a genuine
 population lag (the pool accumulates through summer and crests after the
 productivity peak). Left as honest ecology. A cosmetic relabel (slide the autumn
-boundary later so the peak reads as late summer) is available if @nastyasilavetra-dot prefers,
+boundary later so the peak reads as late summer) is available if N. prefers,
 but the underlying dynamic is correct. NOT changed.
 
 NOTE 3 (deep winter too short, wanted a bit longer): ATTEMPTED then REVERTED. A
@@ -279,13 +279,13 @@ was reverted to the gentler curve. GENUINE TENSION for a future session: a longe
 winter and less monoculture pull against each other at this pool's small size. A
 longer winter WITHOUT the crash would need creatures to survive the cold dormant
 (slower metabolism) rather than dying -- but fork-v2/v3 found that inverts the
-population to a winter peak. Left as @nastyasilavetra-dot's call.
+population to a winter peak. Left as N.'s call.
 
 Scratch probes (not shipped): copresence_probe.js, egg_lifecycle_probe.js,
 egg_probe.js, hatch_probe.js, year_phase_probe.js.
 
 ## fork-v8 (the redesign -- presentation overhaul + one storm-perf change)
-Built with @nastyasilavetra-dot in Claude Design (the artifact editor), then imported here from
+Built with N. in Claude Design (the artifact editor), then imported here from
 `~/Public/To Errant/tidepool.html` and ported into the fork's build structure:
 the redesign's presentation replaced template.html, sim.js stayed authoritative,
 tidepool.html was rebuilt (deployed-in-file, ASCII-clean, byte-identical to the
@@ -325,13 +325,13 @@ This is almost entirely a LOOK/SOUND/LAYOUT pass; the ecology is untouched.
   within ~4% of the old gauss() -- the wander looks chunkier (bigger, less
   frequent kicks, evenly-random vs bell-shaped), heading steering ~20% more
   erratic; no ecology (eat/breed/egg/death) touched. Verified ALIVE across the
-  80k run. Chose to adopt @nastyasilavetra-dot's version: it's the perf fix she wanted, it
+  80k run. Chose to adopt N.'s version: it's the perf fix she wanted, it
   preserves the motion, and it's what she designed and approved.
 - Committed (first commit of the fork since v4's baseline): this redesign plus
   all the previously-uncommitted fork-v5..v7 work and scratch probes.
 
 ## fork-v9 (spring hatch spread out + strangers rebalanced toward small)
-Two tweaks @nastyasilavetra-dot asked for after watching the redesign. Both in sim.js; verified
+Two tweaks N. asked for after watching the redesign. Both in sim.js; verified
 with a seeded 2-seed / 90k-tick harness (measure2.js, not shipped).
 
 1. SPRING HATCH -- no more implosion. The bank hatched 2-6 eggs EVERY tick, so a
@@ -344,13 +344,13 @@ with a seeded 2-seed / 90k-tick harness (measure2.js, not shipped).
 
 2. STRANGERS ON THE TIDE, rebalanced toward SMALL. fork-v6 had forced the tide
    toward the top (30% hunters, 10% giants, empty-niche hunter-colonisation) to
-   close tier-absences; @nastyasilavetra-dot found it artificial and wanted to SEE MORE SMALL
+   close tier-absences; N. found it artificial and wanted to SEE MORE SMALL
    newcomers. Journey (measured, all seeded):
    - First tried a full revert to randomGenome ("natural mix"): balance HELD (0%
      near-death across seeds) but tier presence went streaky/seed-dependent
      (giants present 20% in one seed, 91% in another) -- naturalness at the cost of
      the steady co-presence fork-v6 bought. One unseeded run dipped to pop 2.
-   - Key finding (@nastyasilavetra-dot spotted it): HUNTERS are barely affected by the tide mix
+   - Key finding (N. spotted it): HUNTERS are barely affected by the tide mix
      (present 42-57% either way) -- the predation SIZE-LAW, not immigration, gates
      them. The real free lever is GRAZER SIZE.
    - SHIPPED middle ground: the tide is now ~83% small grazers (size 0.5-1.2),
@@ -366,7 +366,7 @@ with a seeded 2-seed / 90k-tick harness (measure2.js, not shipped).
 - Scratch harnesses (not shipped): measure.js, measure2.js, impact.js.
 
 ## fork-v9 UI (bottom-panel cleanup, presentation only -- template.html)
-@nastyasilavetra-dot found the log row chaotic. Three fixes, no sim change:
+N. found the log row chaotic. Three fixes, no sim change:
 - EGG READOUT moved out of the log row into the Tide/Warmth gauges panel as a
   third line (.eggline), shown only when eggs are banked; trimmed to a bare count
   ("170 resting eggs"). It's seasonal state, so it lives with the season gauges.

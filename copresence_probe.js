@@ -1,10 +1,10 @@
-/* Time-resolved DIVERSITY probe (@nastyasilavetra-dot's concern #2).
+/* Time-resolved DIVERSITY probe (N.'s concern #2).
    Averages hide absence: an 8.7% giant average is compatible with giants being
    GONE for minutes at a stretch. This samples EVERY tick and measures, per class,
    the length of each continuous-absence run, converted to real seconds.
    Browser runs 60 ticks / real second (TICK_MS=1000/60, tpf=1), so:
        1 real second = 60 ticks | 1 real minute = 3600 ticks.
-   @nastyasilavetra-dot's worry: a class absent > 1 real minute (>=3600 ticks) at a time.
+   N.'s worry: a class absent > 1 real minute (>=3600 ticks) at a time.
 
    Classes match ecology_probe.js: small<1.2, medium[1.2,1.7), giant>=1.7,
    hunter carn>0.55 (overlaps size classes -- a hunter is also small/med/giant). */
