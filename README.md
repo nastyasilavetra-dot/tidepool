@@ -3,7 +3,16 @@
 A little tide pool that lives in a browser. Everything in it is alive, evolving,
 and keeps going whether or not anyone is watching.
 
-**[Watch the live pool →](https://claude.ai/code/artifact/1743d0ca-de1f-4544-b86c-690428ed6dfd)**
+**[Watch the live pool →](https://nastyasilavetra-dot.github.io/tidepool/)**
+(also published [as a Claude artifact](https://claude.ai/code/artifact/1743d0ca-de1f-4544-b86c-690428ed6dfd))
+
+![The pool, twenty-five minutes and nine generations old](docs/screenshot.jpg)
+
+*Mid-summer, tide ebbing, 152 living. The colour clumps are families: hue is
+inherited with a small drift, so a dynasty shows up as a patch of one colour that
+hasn't dispersed yet — amber in the north-east, yellow-green in the south-east, an
+indigo west. The single red one is a hunter. The log along the bottom has just
+caught the needlefish turning back toward the deep.*
 
 One HTML file, no dependencies, no build step required to run it. Creatures carry
 real genomes, breed sexually with recombination, compete for two kinds of food,
